@@ -1,5 +1,5 @@
-# Temel PHP 8.2 Apache imajını kullan
-FROM php:8.2-apache
+# Temel PHP 8.4 Apache imajını kullan
+FROM php:8.4-apache
 
 # Çalışma dizinini konteyner içinde /var/www/html olarak ayarla
 WORKDIR /var/www/html
@@ -27,11 +27,17 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
   && docker-php-ext-install -j$(nproc) gd pdo pdo_sqlite zip intl
 
 # Apache'nin mod_rewrite modülünü etkinleştiriyoruz (.htaccess yönlendirmeleri için).
-RUN a2enmod rewrite
+RUN a2enmod rewrite headers \
+  && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+  && echo "expose_php = Off" > "$PHP_INI_DIR/conf.d/bilet.ini" \
+  && sed -i 's/^ServerTokens.*/ServerTokens Prod/' /etc/apache2/conf-available/security.conf
+
+# Yalnızca public/ klasörünü sunan sanal sunucu.
+COPY apache/000-default.conf /etc/apache2/sites-available/000-default.conf
 
 # Composer'ı (PHP paket yöneticisi) global olarak kuruyoruz.
 # Başka bir imajdan (composer:latest) sadece composer executable'ını kopyalıyoruz (multi-stage build).
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/bin/composer
 
 # Önce sadece composer dosyalarını kopyalıyoruz (Docker katman önbelleğinden yararlanmak için).
 COPY composer.json composer.lock ./

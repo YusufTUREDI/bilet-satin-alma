@@ -10,6 +10,8 @@ SQLite veritabanı dosyaları artık yoksayılmıyor, depoya dahil edilecek.
 
 /var/bilet.sqlite-wal
 
+/var/log/
+
 Windows küçük resim önbelleği
 
 Thumbs.db

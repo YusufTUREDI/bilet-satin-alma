@@ -1,21 +1,13 @@
-# ---- ROOT /.htaccess ----
-
-# 404 sayfası
-ErrorDocument 404 /bilet-satin-alma/pages/404.php
+# XAMPP gibi alt klasör kurulumları: her istek public/ altına gider.
+# Docker'da DocumentRoot zaten public/ olduğu için bu dosya kullanılmaz.
+Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-
-  # Proje alt dizinini belirt (XAMPP için önemli!)
-  RewriteBase /bilet-satin-alma/
-
-  # İstenen yol gerçek bir dosya veya klasörse dokunma
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^ - [L]
-
-  # Kökteki .php dosya adlarını /pages/ altındaki dosyalara yönlendir
-  RewriteRule ^(login|profil|cikis|firma_sefer_listesi|firma_sefer_ekle|sefer_duzenle|register|sefer_iptal|setup|kuponlar|bilet_al|bilet_ara|biletlerim|bilet_iptal|bilet_pdf|sefer_detay|admin_firma_adminleri|kullanici_listesi)\.php$ pages/$1.php [L]
+  RewriteRule ^(?!public/)(.*)$ public/$1 [L]
 </IfModule>
 
-# ---- /END ----
+# mod_rewrite yoksa kod ve veritabanı açığa çıkmasın diye her şey kapanır.
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>

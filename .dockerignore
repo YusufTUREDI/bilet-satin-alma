@@ -5,7 +5,8 @@
 # Docker dosyaları (imajın içine kopyalanmasına gerek yok)
 Dockerfile
 docker-compose.yml
-apache/
+tests/
+var/log/
 .dockerignore
 
 # README dosyası (imajın içine kopyalanmasına gerek yok)
